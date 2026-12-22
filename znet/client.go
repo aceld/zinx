@@ -172,6 +172,11 @@ func (c *Client) Restart() {
 		default:
 			var conn net.Conn
 			var err error
+			host := c.Ip
+			if parsedIP := net.ParseIP(c.Ip); parsedIP != nil {
+				host = parsedIP.String()
+			}
+
 			if c.useTLS {
 				// TLS encryption
 				config := &tls.Config{
@@ -183,7 +188,7 @@ func (c *Client) Restart() {
 					Config: config,
 				}
 				//conn, err = tls.Dial("tcp", fmt.Sprintf("%v:%v", net.ParseIP(c.Ip), c.Port), config)
-				conn, err = d.DialContext(c.ctx, "tcp", fmt.Sprintf("%v:%v", net.ParseIP(c.Ip), c.Port))
+				conn, err = d.DialContext(c.ctx, "tcp", fmt.Sprintf("%v:%v", host, c.Port))
 				if err != nil {
 					zlog.Ins().ErrorF("tls client connect to server failed, err:%v", err)
 					c.notifyErr(err)
@@ -192,7 +197,7 @@ func (c *Client) Restart() {
 			} else {
 				//conn, err = net.DialTCP("tcp", nil, addr)
 				d := &net.Dialer{}
-				conn, err = d.DialContext(c.ctx, "tcp", fmt.Sprintf("%v:%v", net.ParseIP(c.Ip), c.Port))
+				conn, err = d.DialContext(c.ctx, "tcp", fmt.Sprintf("%v:%v", host, c.Port))
 				if err != nil {
 					// connection failed
 					zlog.Ins().ErrorF("client connect to server failed, err:%v", err)
